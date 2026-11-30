@@ -5,13 +5,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Primary backend data handler for one customer session.
- * Manages the cart, discounts, payment and the receipt.
- */
 class CustomerOrder {
 
-    // ───────────── Enums ─────────────
     public enum OrderType {
         DINE_IN("Dine-in"), TAKE_OUT("Take-out");
         private final String label;
@@ -39,12 +34,10 @@ class CustomerOrder {
         public boolean isVatExempt() { return vatExempt; }
     }
 
-    // ───────────── Constants ─────────────
     private static final double TAX_RATE  = 0.12;   // 12% VAT
     private static final int    MAX_QTY   = 20;     // per cart line
     private static final int    WIDTH     = 36;     // receipt width (monospaced)
 
-    // ───────────── Fields ─────────────
     private final String orderId;
     private final LocalDateTime createdAt;
     private final List<CartItem> items;
@@ -60,14 +53,12 @@ class CustomerOrder {
         this.items     = new ArrayList<>();
     }
 
-    // ───────────── Getters / setters ─────────────
     public String getOrderId()        { return orderId; }
     public OrderType getOrderType()   { return orderType; }
     public Discount getDiscount()     { return discount; }
     public boolean isPaid()           { return paid; }
     public boolean isEmpty()          { return items.isEmpty(); }
 
-    /** Read-only view: the UI must go through addItem/removeItem. */
     public List<CartItem> getItems()  { return Collections.unmodifiableList(items); }
 
     public void setOrderType(OrderType type) {
@@ -78,9 +69,6 @@ class CustomerOrder {
         this.discount = (discount == null) ? Discount.NONE : discount;
     }
 
-    // ───────────── Cart operations ─────────────
-
-    /** Adds product+quantity. Merges with an existing line of the same product. */
     public void addItem(Product product, int quantity) {
         if (product == null) {
             throw new IllegalArgumentException("Product cannot be null.");
@@ -93,7 +81,7 @@ class CustomerOrder {
                     throw new IllegalArgumentException(
                             "Maximum of " + MAX_QTY + " per item.");
                 }
-                ci.updateQuantity(quantity);   // assumes CartItem ADDS to its quantity
+                ci.updateQuantity(quantity);   
                 return;
             }
         }
@@ -108,7 +96,6 @@ class CustomerOrder {
         cashTendered = 0;
     }
 
-    /** Total number of pieces in the cart (for the "Cart (3)" badge). */
     public int getTotalQuantity() {
         int total = 0;
         for (CartItem ci : items) total += getQuantityOf(ci);
@@ -118,16 +105,12 @@ class CustomerOrder {
     private int getQuantityOf(CartItem ci) { return ci.getQuantity(); }
 
     private void validateQuantity(int q) {
-        // Swap for your InvalidQuantityException if it is an unchecked exception.
         if (q <= 0 || q > MAX_QTY) {
             throw new IllegalArgumentException(
                     "Quantity must be between 1 and " + MAX_QTY + ".");
         }
     }
 
-    // ───────────── Computations ─────────────
-
-    /** Gross subtotal before discount and VAT. */
     public double getSubtotal() {
         return round(items.stream().mapToDouble(CartItem::getSubtotal).sum());
     }
@@ -136,13 +119,11 @@ class CustomerOrder {
         return round(getSubtotal() * discount.getRate());
     }
 
-    /** VAT is computed AFTER the discount; Senior/PWD orders are VAT-exempt. */
     public double getTax() {
         if (discount.isVatExempt()) return 0;
         return round((getSubtotal() - getDiscountAmount()) * TAX_RATE);
     }
 
-    /** Grand total. */
     public double calculateTotal() {
         return round(getSubtotal() - getDiscountAmount() + getTax());
     }
@@ -151,9 +132,6 @@ class CustomerOrder {
 
     private static double round(double v) { return Math.round(v * 100.0) / 100.0; }
 
-    // ───────────── Payment ─────────────
-
-    /** Records a cash payment. Throws if the cart is empty or cash is not enough. */
     public void payCash(double tendered) {
         if (items.isEmpty()) {
             throw new IllegalStateException("Your cart is empty.");
@@ -166,8 +144,6 @@ class CustomerOrder {
         this.paid = true;
     }
 
-    // ───────────── Receipt ─────────────
-
     private static String money(double v)   { return String.format("₱%,.2f", v); }
     private static String line(char c)      { return String.valueOf(c).repeat(WIDTH); }
 
@@ -176,12 +152,10 @@ class CustomerOrder {
         return " ".repeat(pad) + s;
     }
 
-    /** Label on the left, amount on the right. */
     private static String row(String label, String amount) {
         return String.format("%-" + (WIDTH - 12) + "s%12s%n", label, amount);
     }
 
-    /** Builds the receipt shown on screen. Use a MONOSPACED font in the JTextArea. */
     public String buildReceipt() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM dd, yyyy  hh:mm a");
         StringBuilder sb = new StringBuilder();
@@ -230,7 +204,6 @@ class CustomerOrder {
     }
 }
 
-/** Base class of everything on the menu. */
 class Product {
     private final String name;
     private final double price;
@@ -259,7 +232,6 @@ class Pastry extends Product {
     public Pastry(String name, double price) { super(name, price); }
 }
 
-/** One line in the cart: a product and how many. */
 class CartItem {
     private final Product product;
     private int quantity;
@@ -271,7 +243,6 @@ class CartItem {
     public Product getProduct() { return product; }
     public int getQuantity()    { return quantity; }
 
-    /** ADDS to the current quantity. */
     public void updateQuantity(int extra) { this.quantity += extra; }
 
     public double getSubtotal() { return product.getPrice() * quantity; }
@@ -281,7 +252,6 @@ class CartItem {
     }
 }
 
-/** Demo: run this to test everything. */
 public class Main {
     public static void main(String[] args) {
         Product latte  = new Drink("Caffe Latte", 120);
@@ -293,12 +263,10 @@ public class Main {
         order.addItem(latte, 2);
         order.addItem(mocha, 1);
         order.addItem(donut, 3);
-        order.addItem(latte, 1);   // merges: latte becomes 3
+        order.addItem(latte, 1);   
         order.payCash(1500);
 
-        System.out.println(order.buildReceipt());
 
-        // Senior discount example
         CustomerOrder senior = new CustomerOrder();
         senior.setDiscount(CustomerOrder.Discount.SENIOR);
         senior.addItem(latte, 2);
