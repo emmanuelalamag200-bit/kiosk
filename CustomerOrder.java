@@ -1,5 +1,3 @@
-package cafekiosk;
-
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -11,7 +9,7 @@ import java.util.UUID;
  * Primary backend data handler for one customer session.
  * Manages the cart, discounts, payment and the receipt.
  */
-public class CustomerOrder {
+class CustomerOrder {
 
     // ───────────── Enums ─────────────
     public enum OrderType {
@@ -229,5 +227,82 @@ public class CustomerOrder {
         sb.append(center("Thank you for your order!")).append("\n");
         sb.append(center("See you again soon. ♥")).append("\n");
         return sb.toString();
+    }
+}
+
+/** Base class of everything on the menu. */
+class Product {
+    private final String name;
+    private final double price;
+
+    public Product(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
+    public String getName()  { return name; }
+    public double getPrice() { return price; }
+
+    @Override public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Product p = (Product) o;
+        return name.equals(p.name) && Double.compare(price, p.price) == 0;
+    }
+    @Override public int hashCode() { return java.util.Objects.hash(name, price); }
+}
+
+class Drink extends Product {
+    public Drink(String name, double price) { super(name, price); }
+}
+
+class Pastry extends Product {
+    public Pastry(String name, double price) { super(name, price); }
+}
+
+/** One line in the cart: a product and how many. */
+class CartItem {
+    private final Product product;
+    private int quantity;
+
+    public CartItem(Product product, int quantity) {
+        this.product = product;
+        this.quantity = quantity;
+    }
+    public Product getProduct() { return product; }
+    public int getQuantity()    { return quantity; }
+
+    /** ADDS to the current quantity. */
+    public void updateQuantity(int extra) { this.quantity += extra; }
+
+    public double getSubtotal() { return product.getPrice() * quantity; }
+
+    @Override public String toString() {
+        return quantity + "x " + product.getName();
+    }
+}
+
+/** Demo: run this to test everything. */
+public class Main {
+    public static void main(String[] args) {
+        Product latte  = new Drink("Caffe Latte", 120);
+        Product mocha  = new Drink("Iced Mocha", 135.50);
+        Product donut  = new Pastry("Glazed Donut", 45);
+
+        CustomerOrder order = new CustomerOrder();
+        order.setOrderType(CustomerOrder.OrderType.TAKE_OUT);
+        order.addItem(latte, 2);
+        order.addItem(mocha, 1);
+        order.addItem(donut, 3);
+        order.addItem(latte, 1);   // merges: latte becomes 3
+        order.payCash(1500);
+
+        System.out.println(order.buildReceipt());
+
+        // Senior discount example
+        CustomerOrder senior = new CustomerOrder();
+        senior.setDiscount(CustomerOrder.Discount.SENIOR);
+        senior.addItem(latte, 2);
+        senior.payCash(500);
+        System.out.println(senior.buildReceipt());
     }
 }
