@@ -39,16 +39,89 @@
 ## OOP Principles Applied
 
 ### 🔒 Encapsulation
-Class data is kept private and accessed through getters and methods. For example, `CustomerOrder` hides its list of items and exposes methods like `addItem()`, `removeItem()`, `calculateSubtotal()`, `calculateTax()`, and `calculateTotal()`. `Drink` exposes its sizes, prices, and flavors through `getSizeNames()` and `getFlavors()`. In `CafeFrame`, the customer's temporary choices are stored in a private inner class `Pick`.
+Data is kept `private` and is only accessed through methods and getters. The GUI never touches the order's internal list directly. It calls methods like `addItem()` and `calculateTotal()` instead.
+
+```java
+// CafeFrame.java: private state
+private CustomerOrder order;
+private boolean placed = false;
+private String placedReceipt = "";
+private String placedId = "";
+
+// Accessing data only through methods/getters
+order.addItem(new CartItem(p, k.size, k.flavor, k.warm, k.qty));
+String receipt = order.printReceipt();
+double total = order.calculateTotal();
+
+String[] sizes = d.getSizeNames();     // Drink exposes data through a getter
+int qty = item.getQuantity();          // CartItem exposes data through a getter
+```
 
 ### 🧬 Inheritance
-`Drink` and `Pastry` both extend the base `Product` class, so they inherit shared attributes and behavior such as the product name and category. Custom UI components also inherit from Swing classes: `CafeFrame extends JFrame`, `RoundPanel` and `Section` extend `JPanel`, and `IconDot` extends `JComponent`.
+`Drink` and `Pastry` inherit from the `Product` class, and the GUI classes inherit from Swing classes.
+
+```java
+// Menu items inherit from Product
+public class Drink extends Product { ... }
+public class Pastry extends Product { ... }
+
+// GUI classes inherit from Swing
+public class CafeFrame extends JFrame { ... }
+private static class RoundPanel extends JPanel { ... }
+private static class Section extends JPanel { ... }
+private static class IconDot extends JComponent { ... }
+```
 
 ### 🎭 Polymorphism
-The menu is a single `Product[]` array that holds both `Drink` and `Pastry` objects. Methods such as `getUnitPrice()`, `getDescription()`, and `getCategory()` are called on a `Product` reference and behave differently depending on the actual object (drink prices depend on size, pastries have a fixed price). `CartItem` also treats every product the same way regardless of its type.
+The menu is one `Product[]` array that holds both `Drink` and `Pastry` objects. The same method calls work on every item, and each subclass responds in its own way.
+
+```java
+private static final Product[] MENU = {
+    new Drink("Caramel Macchiato",
+            new String[]{"Small", "Medium", "Large"}, new String[]{"S", "M", "L"},
+            new double[]{135, 150, 165}, new String[]{"Caramel", "Vanilla", "Hazelnut"}),
+    new Drink("Iced Americano", ... ),
+    new Pastry("Butter Croissant", 85),
+    new Pastry("Blueberry Muffin", 95)
+};
+
+// The same calls work for any Product (Drink or Pastry)
+for (Product p : MENU) {
+    if (p.getCategory().equals(category)) {
+        menuGrid.add(productCard(p));
+    }
+}
+
+double unit = p.getUnitPrice(k.size);                 // price depends on the actual type
+String text = p.getDescription(k.size, k.warm);       // description depends on the actual type
+```
 
 ### 🎨 Abstraction
-`Product` defines what every menu item must be able to do, without exposing how each type does it. The GUI only needs to call `p.getUnitPrice(size)` or `order.calculateTotal()` and doesn't need to know how the computation is done. Order logic (`CustomerOrder`, `CartItem`) is also separated from the UI (`CafeFrame`).
+`Product` defines what every menu item must be able to do, while hiding how each type does it. The GUI only needs to know *what* to call, not *how* the price is computed.
+
+```java
+// Product.java: abstract base class
+public abstract class Product {
+    private final String name;
+
+    public Product(String name) {
+        this.name = name;
+    }
+
+    public String getName() { return name; }
+
+    public abstract String getCategory();
+    public abstract double getUnitPrice(String size);
+    public abstract String getDescription(String size, boolean warm);
+}
+```
+
+```java
+// The GUI uses the abstraction without knowing the details
+order.calculateSubtotal();   // how items are summed is hidden
+order.calculateTax();        // how the 12% tax is applied is hidden
+order.calculateTotal();      // the final computation is hidden
+```
 
 ---
 
@@ -59,7 +132,7 @@ SyntaxBanditsCafe/
 ├── src/
 │   └── kiosk/
 │       ├── CafeFrame.java                 # Main GUI (landing page + ordering + cart)
-│       ├── Product.java                   # Base class for menu items
+│       ├── Product.java                   # Abstract base class for menu items
 │       ├── Drink.java                     # Drink with sizes and flavors
 │       ├── Pastry.java                    # Pastry with fixed price
 │       ├── CartItem.java                  # One line item in an order
@@ -187,12 +260,12 @@ Thank you for checking out **Syntax Bandits Cafe**! We hope you enjoy the projec
 
 ## Team Members
 
-| Name | Role |
+| Member | Assigned Task |
 |---|---|
-| _Member 1_ | _e.g. Lead Developer / GUI_ |
-| _Member 2_ | _e.g. Order Logic_ |
-| _Member 3_ | _e.g. Documentation / UML_ |
-| _Member 4_ | _e.g. Testing_ |
+| De Castro, Dustyn Gaverielle B. | Programming |
+| Aclan, Kenneth D. | Quality Assurance |
+| Alamag, Emmanuel C. | Designer |
+| Ramos, Kim Charlie R. | Programming |
 
 ---
 
