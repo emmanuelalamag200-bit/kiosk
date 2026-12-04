@@ -228,15 +228,6 @@ java -cp out kiosk.Main
 
 ---
 
-## Sample Screenshots / Output / Highlights
-
-| Landing Page | Menu / Order Here |
-|---|---|
-| ![Landing](screenshots/landing.png) | ![Menu](screenshots/menu.png) |
-
-| Cart / Your Order | Order Placed + Receipt |
-|---|---|
-| ![Cart](screenshots/cart.png) | ![Receipt](screenshots/receipt.png) |
 
 **Sample receipt output**
 ```
