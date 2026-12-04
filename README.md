@@ -271,4 +271,4 @@ Thank you for checking out **Syntax Bandits Cafe**! We hope you enjoy the projec
 
 ## Acknowledgment
 
-We would like to thank our instructor, **_[Instructor's Name]_**, for the guidance throughout this course, and our classmates, families, and friends for their support. Special thanks to the Java and Swing documentation for being our go-to reference while building this project.
+We would like to thank our instructor, Ms. Fatima Marie P. Agdon, for the guidance throughout this course, and our classmates, families, and friends for their support. Special thanks to the Java and Swing documentation for being our go-to reference while building this project.
