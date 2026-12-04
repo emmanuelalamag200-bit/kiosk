@@ -232,11 +232,16 @@ java -cp out kiosk.Main
 
 | Landing Page | Menu / Order Here |
 |---|---|
-| ![Landing](screenshots/landing.png) | ![Menu](screenshots/menu.png) |
+| ![Landing](<img width="1447" height="782" alt="Screenshot 2026-12-04 165716" src="https://github.com/user-attachments/assets/3361d8e0-ba36-489b-b6e7-4b67aca014a2" />
+) | ![Menu](<img width="1887" height="878" alt="Screenshot 2026-12-04 165739" src="https://github.com/user-attachments/assets/730edbf8-cc84-47bb-9038-baedadfde058" />
+<img width="1892" height="800" alt="Screenshot 2026-12-04 165748" src="https://github.com/user-attachments/assets/76f3d097-ee47-4d8a-b3fb-f95de6475b8b" />
+) |
 
 | Cart / Your Order | Order Placed + Receipt |
 |---|---|
-| ![Cart](screenshots/cart.png) | ![Receipt](screenshots/receipt.png) |
+| ![Cart](<img width="527" height="740" alt="Screenshot 2026-12-04 170005" src="https://github.com/user-attachments/assets/fb20a289-3992-4937-9991-07e4bb621ebe" />
+) | ![Receipt](<img width="553" height="722" alt="Screenshot 2026-12-04 170045" src="https://github.com/user-attachments/assets/62c43f41-c0d4-446a-8491-67862ea6218c" />
+) |
 
 **Sample receipt output**
 ```
@@ -271,4 +276,4 @@ Thank you for checking out **Syntax Bandits Cafe**! We hope you enjoy the projec
 
 ## Acknowledgment
 
-We would like to thank our instructor, **_[Instructor's Name]_**, for the guidance throughout this course, and our classmates, families, and friends for their support. Special thanks to the Java and Swing documentation for being our go-to reference while building this project.
+We would like to thank our instructor, Ms. FATIMA MARIE P. AGDON for the guidance throughout this course, and our classmates, families, and friends for their support. Special thanks to the Java and Swing documentation for being our go-to reference while building this project.
